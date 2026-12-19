@@ -1,0 +1,67 @@
+name: Build Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build x86/64 firmware
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Dependencies required by the Makefile, plus zstd for the .tar.zst
+      # imagebuilder archive. libncurses5-dev/libncursesw5-dev (as written in
+      # the Makefile) no longer exist in Ubuntu 22.04; libncurses-dev provides
+      # the same headers. ca-certificates is needed for the builder step,
+      # which uses wget over HTTPS.
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            ca-certificates \
+            gawk \
+            gettext \
+            git \
+            libncurses-dev \
+            libssl-dev \
+            python3 \
+            unzip \
+            wget \
+            xsltproc \
+            zlib1g-dev \
+            zstd
+
+      # The Makefile's `deps` target runs
+      # `sudo apt-get install ... libncurses5-dev ...`, which does not exist in
+      # Ubuntu 22.04 and would fail the build. All real dependencies are
+      # installed above; shim `sudo apt-get` as a no-op so the Makefile step
+      # passes. Every other sudo command (losetup/mount in
+      # generate-no-serial-images.sh) is forwarded to the real sudo.
+      - name: No-op apt-get inside Makefile deps target
+        run: |
+          printf '%s\n' \
+            '#!/bin/sh' \
+            'if [ "${1:-}" = "apt-get" ]; then echo "[sudo-shim] no-op: $*"; exit 0; fi' \
+            'exec /usr/bin/sudo "$@"' > sudo-shim.sh
+          sudo install -m 0755 sudo-shim.sh /usr/local/bin/sudo
+
+      - name: Build firmware
+        run: make release=25.12.6 target=x86 subtarget=64 build_profile=generic
+
+      - name: Verify sha256sums in target directory
+        run: |
+          cd builder-25.12.6-x86-64/bin/targets/x86/64
+          sha256sum -c --strict sha256sums
+
+      # This workflow is verification only: it uploads build output as
+      # artifacts and never creates or publishes a GitHub release.
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: openwrt-25.12.6-x86-64-generic
+          path: builder-25.12.6-x86-64/bin/targets/x86/64/
+          if-no-files-found: error
