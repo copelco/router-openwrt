@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7.0.1
 
       # Dependencies required by the Makefile, plus zstd for the .tar.zst
       # imagebuilder archive. libncurses5-dev/libncursesw5-dev (as written in
@@ -46,7 +46,7 @@ jobs:
       # This workflow is verification only: it uploads build output as
       # artifacts and never creates or publishes a GitHub release.
       - name: Upload firmware artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7.0.2
         with:
           name: openwrt-25.12.6-x86-64-generic
           path: builder-25.12.6-x86-64/bin/targets/x86/64/
