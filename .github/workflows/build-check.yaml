@@ -35,22 +35,8 @@ jobs:
             zlib1g-dev \
             zstd
 
-      # The Makefile's `deps` target runs
-      # `sudo apt-get install ... libncurses5-dev ...`, which does not exist in
-      # Ubuntu 22.04 and would fail the build. All real dependencies are
-      # installed above; shim `sudo apt-get` as a no-op so the Makefile step
-      # passes. Every other sudo command (losetup/mount in
-      # generate-no-serial-images.sh) is forwarded to the real sudo.
-      - name: No-op apt-get inside Makefile deps target
-        run: |
-          printf '%s\n' \
-            '#!/bin/sh' \
-            'if [ "${1:-}" = "apt-get" ]; then echo "[sudo-shim] no-op: $*"; exit 0; fi' \
-            'exec /usr/bin/sudo "$@"' > sudo-shim.sh
-          sudo install -m 0755 sudo-shim.sh /usr/local/bin/sudo
-
       - name: Build firmware
-        run: make release=25.12.6 target=x86 subtarget=64 build_profile=generic
+        run: make builder build_dir image no_serial release=25.12.6 target=x86 subtarget=64 build_profile=generic
 
       - name: Verify sha256sums in target directory
         run: |
