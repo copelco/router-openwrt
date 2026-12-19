@@ -1,0 +1,53 @@
+name: Build Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build x86/64 firmware
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7.0.1
+
+      # Dependencies required by the Makefile, plus zstd for the .tar.zst
+      # imagebuilder archive. libncurses5-dev/libncursesw5-dev (as written in
+      # the Makefile) no longer exist in Ubuntu 22.04; libncurses-dev provides
+      # the same headers. ca-certificates is needed for the builder step,
+      # which uses wget over HTTPS.
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            build-essential \
+            ca-certificates \
+            gawk \
+            gettext \
+            git \
+            libncurses-dev \
+            libssl-dev \
+            python3 \
+            unzip \
+            wget \
+            xsltproc \
+            zlib1g-dev \
+            zstd
+
+      - name: Build firmware
+        run: make builder build_dir image no_serial release=25.12.6 target=x86 subtarget=64 build_profile=generic
+
+      - name: Verify sha256sums in target directory
+        run: |
+          cd builder-25.12.6-x86-64/bin/targets/x86/64
+          sha256sum -c --strict sha256sums
+
+      # This workflow is verification only: it uploads build output as
+      # artifacts and never creates or publishes a GitHub release.
+      - name: Upload firmware artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: openwrt-25.12.6-x86-64-generic
+          path: builder-25.12.6-x86-64/bin/targets/x86/64/
+          if-no-files-found: error
