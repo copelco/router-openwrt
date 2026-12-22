@@ -29,6 +29,7 @@ router_packages = \
 	luci-app-ddns \
 	luci-app-openvpn \
 	luci-app-mwan3 \
+	luci-app-tailscale-community \
 	luci-app-unbound \
 	luci-proto-wireguard \
 	mii-tool \
@@ -42,6 +43,7 @@ router_packages = \
 	qrencode \
 	rsyslog \
 	screen \
+	tailscale \
 	tcpdump \
 	unbound-daemon \
 	whois

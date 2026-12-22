@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v7.0.1
       - name: Set vars stage 1
         run: |
-          export TAG=$(echo ${{ github.ref }} | cut -d'/' -f3)
+          export TAG=$(echo ${{ github.ref }} | cut -d'/' -f3 | cut -d'-' -f1)
           echo "release=$(echo $TAG | cut -d'_' -f1)"  >> $GITHUB_ENV
           echo "target=$(echo $TAG | cut -d'_' -f2)" >> $GITHUB_ENV
           echo "subtarget=$(echo $TAG | cut -d'_' -f3)" >> $GITHUB_ENV
