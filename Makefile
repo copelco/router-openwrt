@@ -1,4 +1,4 @@
-release ?= 25.12.6
+release ?= 25.12.7
 target ?= x86
 subtarget ?= 64
 build_profile ?= generic
@@ -29,6 +29,7 @@ router_packages = \
 	luci-app-ddns \
 	luci-app-openvpn \
 	luci-app-mwan3 \
+	luci-app-tailscale-community \
 	luci-app-unbound \
 	luci-proto-wireguard \
 	mii-tool \
@@ -42,6 +43,7 @@ router_packages = \
 	qrencode \
 	rsyslog \
 	screen \
+	tailscale \
 	tcpdump \
 	unbound-daemon \
 	whois

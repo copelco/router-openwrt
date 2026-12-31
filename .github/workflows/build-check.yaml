@@ -36,11 +36,11 @@ jobs:
             zstd
 
       - name: Build firmware
-        run: make builder build_dir image no_serial release=25.12.6 target=x86 subtarget=64 build_profile=generic
+        run: make builder build_dir image no_serial release=25.12.7 target=x86 subtarget=64 build_profile=generic
 
       - name: Verify sha256sums in target directory
         run: |
-          cd builder-25.12.6-x86-64/bin/targets/x86/64
+          cd builder-25.12.7-x86-64/bin/targets/x86/64
           sha256sum -c --strict sha256sums
 
       # This workflow is verification only: it uploads build output as
@@ -48,6 +48,6 @@ jobs:
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: openwrt-25.12.6-x86-64-generic
-          path: builder-25.12.6-x86-64/bin/targets/x86/64/
+          name: openwrt-25.12.7-x86-64-generic
+          path: builder-25.12.7-x86-64/bin/targets/x86/64/
           if-no-files-found: error
